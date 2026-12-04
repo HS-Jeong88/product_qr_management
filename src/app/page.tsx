@@ -1,69 +1,112 @@
-import Image from "next/image";
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { getSupabaseClient } from "@/lib/supabase";
 
 export default function Home() {
+  const [destination, setDestination] = useState("/login");
+  const [checkingSession, setCheckingSession] = useState(true);
+
+  useEffect(() => {
+    Promise.resolve()
+      .then(() => getSupabaseClient().auth.getSession())
+      .then(({ data, error }) => {
+        if (error) throw error;
+        if (data.session) setDestination("/dashboard");
+      })
+      .catch((error: unknown) => {
+        console.error("로그인 상태 확인 실패:", error);
+      })
+      .finally(() => setCheckingSession(false));
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <main className="landing-shell">
+      <header className="site-header">
+        <Link className="brand" href="/">
+          <span className="brand-mark">q</span>
+          <span>qrshop</span>
+        </Link>
+        <Link className="header-link" href={destination}>
+          판매자 시작하기 <span aria-hidden="true">↗</span>
+        </Link>
+      </header>
+
+      <section className="hero">
+        <div className="hero-copy">
+          <p className="eyebrow"><span className="eyebrow-dot" /> QR 하나로 시작하는 판매</p>
+          <h1>
+            발견하는 순간,
+            <br />
+            <span>바로 구매.</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="hero-description">
+            상품을 등록하고 QR 코드를 공유해 보세요.
+            <br className="desktop-break" />
+            고객은 앱 설치나 회원가입 없이 바로 결제할 수 있어요.
           </p>
+          <Link className="primary-button hero-button" href={destination}>
+            {checkingSession ? "확인 중..." : "무료로 시작하기"}
+            <span aria-hidden="true">→</span>
+          </Link>
+          <p className="hero-note">판매자 계정으로 상품과 QR을 한곳에서 관리해요.</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="hero-art" aria-label="QR 코드로 상품을 구매하는 모습">
+          <div className="art-orbit orbit-one" />
+          <div className="art-orbit orbit-two" />
+          <div className="product-card">
+            <div className="product-photo">
+              <span className="sun-shape" />
+              <span className="vase-shape"><i /></span>
+              <span className="leaf-shape leaf-one" />
+              <span className="leaf-shape leaf-two" />
+            </div>
+            <div className="product-card-info">
+              <div><span className="product-category">OBJECTS · 01</span><strong>Sunday vase</strong></div>
+              <strong className="product-price">₩28,000</strong>
+            </div>
+          </div>
+          <div className="floating-qr" aria-hidden="true">
+            <svg viewBox="0 0 84 84" role="presentation">
+              <path d="M5 5h28v28H5zM11 11v16h16V11zM51 5h28v28H51zM57 11v16h16V11zM5 51h28v28H5zM11 57v16h16V57zM39 5h6v6h-6zM39 17h6v12h-6zM39 35h6v6h-6zM51 39h6v6h-6zM63 39h6v6h-6zM75 39h4v6h-4zM39 51h6v6h-6zM51 51h6v12h-6zM63 51h16v6H63zM39 63h6v16h-6zM63 63h6v6h-6zM75 63h4v16h-4zM57 69h12v4H57z" />
+            </svg>
+            <span>SCAN TO SHOP</span>
+          </div>
+          <div className="floating-tag"><span>●</span> 결제 완료</div>
+          <div className="art-caption">간편하게 연결되는 새로운 구매 경험</div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="steps-section" aria-label="서비스 이용 방법">
+        <div className="steps-heading">
+          <p className="eyebrow">HOW IT WORKS</p>
+          <h2>복잡한 과정 없이, 세 단계면 충분해요.</h2>
+        </div>
+        <div className="steps-grid">
+          <article className="step-card">
+            <span className="step-number">01</span>
+            <h3>상품을 등록해요</h3>
+            <p>사진, 가격, 재고만 입력하면 판매 준비 끝.</p>
+          </article>
+          <article className="step-card">
+            <span className="step-number">02</span>
+            <h3>QR을 공유해요</h3>
+            <p>상품마다 만들어지는 QR을 어디서든 나눠요.</p>
+          </article>
+          <article className="step-card">
+            <span className="step-number">03</span>
+            <h3>바로 결제해요</h3>
+            <p>고객은 상품 페이지에서 간편하게 결제해요.</p>
+          </article>
+        </div>
+      </section>
+
+      <footer className="site-footer">
+        <Link className="brand footer-brand" href="/"><span className="brand-mark">q</span><span>qrshop</span></Link>
+        <span>작은 가게의 판매를 더 가볍게.</span>
+      </footer>
+    </main>
   );
 }
